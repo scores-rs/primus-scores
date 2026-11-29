@@ -300,6 +300,10 @@ pub struct LyricLine {
     pub text: String,
     /// What connects this syllable to the next one in the same verse.
     pub connector: LyricConnector,
+    /// A verse label ("1.", "2.", "1.-3.", "Chor:") printed before the
+    /// syllable. When any line in a note's lyrics carries a label, the
+    /// block is written as a labelled block (pairs of syllable + label).
+    pub label: Option<String>,
 }
 
 /// How a lyric syllable continues: every syllable of a word but its last
@@ -344,6 +348,7 @@ impl LyricLine {
         LyricLine {
             text: text.into(),
             connector: LyricConnector::None,
+            label: None,
         }
     }
 }
@@ -354,20 +359,42 @@ impl LyricLine {
 pub(crate) fn decode_lyrics(payload: &[u8]) -> Vec<(u32, Vec<LyricLine>)> {
     text_blocks(payload)
         .map(|(identity, block)| {
-            // In a labelled block every other line is a verse label.
-            let step = if block.labelled { 2 } else { 1 };
-            let lines = block
-                .lines
-                .iter()
-                .step_by(step)
-                .map(|l| LyricLine {
-                    text: encoding_rs::WINDOWS_1252
-                        .decode(&payload[l.text.clone()])
-                        .0
-                        .into_owned(),
-                    connector: LyricConnector::from_byte(l.connector),
-                })
-                .collect();
+            let lines = if block.labelled {
+                block
+                    .lines
+                    .chunks(2)
+                    .map(|pair| {
+                        let syllable = &pair[0];
+                        let label_text = pair.get(1).map(|l| {
+                            encoding_rs::WINDOWS_1252
+                                .decode(&payload[l.text.clone()])
+                                .0
+                                .into_owned()
+                        });
+                        LyricLine {
+                            text: encoding_rs::WINDOWS_1252
+                                .decode(&payload[syllable.text.clone()])
+                                .0
+                                .into_owned(),
+                            connector: LyricConnector::from_byte(syllable.connector),
+                            label: label_text.filter(|l| !l.is_empty()),
+                        }
+                    })
+                    .collect()
+            } else {
+                block
+                    .lines
+                    .iter()
+                    .map(|l| LyricLine {
+                        text: encoding_rs::WINDOWS_1252
+                            .decode(&payload[l.text.clone()])
+                            .0
+                            .into_owned(),
+                        connector: LyricConnector::from_byte(l.connector),
+                        label: None,
+                    })
+                    .collect()
+            };
             (identity, lines)
         })
         .collect()
@@ -413,17 +440,21 @@ pub(crate) fn decode_verse_labels(payload: &[u8]) -> Vec<(u32, Vec<String>)> {
 /// keeps the other bytes (position, per-character bytes) of the line it
 /// replaces, else of the same line of the nearest note with texts in
 /// `payload`, else of `template`'s (a text block from elsewhere), whose
-/// layout variant a record without texts also takes. `None` if no record
-/// has that identity, its extras can't be parsed, a line is too long or
-/// not representable in Windows-1252, there's nothing to model a new line
-/// on, or the record's block has verse labels.
+/// layout variant a record without texts also takes. When any line
+/// carries a label, the block is written as a labelled block (pairs of
+/// syllable + label with the `SET` marker). `None` if no record has that
+/// identity, its extras can't be parsed, a line is too long or not
+/// representable in Windows-1252, or there's nothing to model a new line
+/// on.
 pub(crate) fn with_note_lyrics(
     payload: &[u8],
     identity: u32,
     lines: &[LyricLine],
     template: Option<(&[u8], usize)>,
 ) -> Option<Vec<u8>> {
-    if lines.len() > usize::from(MAX_TEXT_LINES) {
+    let labelled = lines.iter().any(|l| l.label.is_some());
+    let total_lines = if labelled { lines.len() * 2 } else { lines.len() };
+    if total_lines > usize::from(MAX_TEXT_LINES) {
         return None;
     }
     let (s, extras) = sentinel_records(payload)
@@ -431,22 +462,14 @@ pub(crate) fn with_note_lyrics(
         .find_map(|(s, _)| Some((s, record_extras(payload, s)?)))?;
     let at = extras.texts_at;
     let own = text_block_lines(payload, at);
-    // A block with verse labels isn't rewritten (its lines are pairs).
-    if own.as_ref().is_some_and(|b| b.labelled) {
-        return None;
-    }
     let region_end = extras.symbols_at - 1;
-    // Where new lines' layout comes from: this record's own block; for a
-    // note without texts, the nearest note before it (else
-    // after it) in the same payload with as many lines — its syllables sit
-    // on the same verse lines — and only then on `template`.
     let nearby = || {
         let blocks: Vec<(usize, TextBlock)> = sentinel_records(payload)
             .filter_map(|(s2, _)| {
                 let t_at = record_extras(payload, s2)?.texts_at;
                 Some((s2, text_block_lines(payload, t_at)?))
             })
-            .filter(|(_, b)| !b.labelled && b.lines.len() >= lines.len())
+            .filter(|(_, b)| b.lines.len() >= total_lines)
             .collect();
         let before = blocks.iter().rposition(|(s2, _)| *s2 < s);
         let pick = before.or_else(|| blocks.iter().position(|(s2, _)| *s2 > s))?;
@@ -456,9 +479,7 @@ pub(crate) fn with_note_lyrics(
     let model: Option<(&[u8], TextBlock)> = match &own {
         Some(_) => Some((payload, text_block_lines(payload, at)?)),
         None => nearby().or_else(|| {
-            template
-                .and_then(|(bytes, t_at)| Some((bytes, text_block_lines(bytes, t_at)?)))
-                .filter(|(_, b)| !b.labelled)
+            template.and_then(|(bytes, t_at)| Some((bytes, text_block_lines(bytes, t_at)?)))
         }),
     };
     let mut block = Vec::new();
@@ -469,40 +490,57 @@ pub(crate) fn with_note_lyrics(
         let header_len = if model_block.newer { 13 } else { 9 };
         let model_at = model_block.lines.first()?.bytes.start - header_len;
         block.extend_from_slice(&model_bytes[model_at..model_at + header_len]);
-        block[0] = lines.len() as u8;
-        for (k, line) in lines.iter().enumerate() {
-            let (text, _, unmappable) = encoding_rs::WINDOWS_1252.encode(&line.text);
-            if unmappable || text.len() > MAX_LYRIC_LEN {
+        block[0] = total_lines as u8;
+        let marker = if labelled { markers::SET } else { markers::CLEAR };
+        block[1..5].copy_from_slice(&marker);
+        if model_block.newer {
+            block[9..13].copy_from_slice(&marker);
+        }
+        // For a labelled block, interleave syllable + label pairs.
+        let flat: Vec<(&str, LyricConnector)> = if labelled {
+            lines
+                .iter()
+                .flat_map(|l| {
+                    [
+                        (l.text.as_str(), l.connector),
+                        (l.label.as_deref().unwrap_or(""), LyricConnector::None),
+                    ]
+                })
+                .collect()
+        } else {
+            lines
+                .iter()
+                .map(|l| (l.text.as_str(), l.connector))
+                .collect()
+        };
+        for (k, &(text, connector)) in flat.iter().enumerate() {
+            let (encoded, _, unmappable) = encoding_rs::WINDOWS_1252.encode(text);
+            if unmappable || encoded.len() > MAX_LYRIC_LEN {
                 return None;
             }
             let span = model_block.lines.get(k).or(model_block.lines.last())?;
             let old = &model_bytes[span.bytes.clone()];
             let old_len = span.text.len();
             let old_tail = &old[4 + old_len..4 + old_len + TEXT_LINE_FIXED_TAIL];
-            // Per-character bytes: the model's first pair, repeated.
             let attr: [u8; 2] = old
                 .get(4 + old_len + TEXT_LINE_FIXED_TAIL..)
                 .and_then(|a| a.get(..2)?.try_into().ok())
                 .unwrap_or([0, 0]);
-            block.extend_from_slice(&(text.len() as u32).to_le_bytes());
-            block.extend_from_slice(&text);
+            block.extend_from_slice(&(encoded.len() as u32).to_le_bytes());
+            block.extend_from_slice(&encoded);
             let mut tail = old_tail.to_vec();
-            // The connector is stored twice: its byte, and a flag word each
-            // for "hyphen" and "extender" right after it (the second marker
-            // set = the flag). Re-derived only when the connector changes, so
-            // a line written back unchanged stays byte-identical.
-            if tail[TEXT_LINE_CONNECTOR_OFFSET] != line.connector.to_byte() {
-                tail[TEXT_LINE_CONNECTOR_OFFSET] = line.connector.to_byte();
+            if tail[TEXT_LINE_CONNECTOR_OFFSET] != connector.to_byte() {
+                tail[TEXT_LINE_CONNECTOR_OFFSET] = connector.to_byte();
                 let flag = |set: bool| if set { markers::SET } else { markers::CLEAR };
                 let at = TEXT_LINE_CONNECTOR_OFFSET + 1;
-                tail[at..at + 4].copy_from_slice(&flag(line.connector == LyricConnector::Hyphen));
+                tail[at..at + 4].copy_from_slice(&flag(connector == LyricConnector::Hyphen));
                 tail[at + 4..at + 8]
-                    .copy_from_slice(&flag(line.connector == LyricConnector::Extender));
+                    .copy_from_slice(&flag(connector == LyricConnector::Extender));
             }
             tail[TEXT_LINE_SECOND_LEN_OFFSET..TEXT_LINE_SECOND_LEN_OFFSET + 4]
-                .copy_from_slice(&(text.len() as u32).to_le_bytes());
+                .copy_from_slice(&(encoded.len() as u32).to_le_bytes());
             block.extend_from_slice(&tail);
-            for _ in 0..text.len() {
+            for _ in 0..encoded.len() {
                 block.extend_from_slice(&attr);
             }
         }

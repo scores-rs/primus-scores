@@ -118,7 +118,11 @@ pub(super) fn tune_units_in(body: &[u8], measures: usize, layout: Layout) -> Opt
         return None;
     }
     let first = 10 + strings + 8 * entries;
-    if !body.get(first..first + 8)?.chunks(4).all(markers::is_marker) {
+    if !body
+        .get(first..first + 8)?
+        .chunks(4)
+        .all(markers::is_marker)
+    {
         return None;
     }
     // The first unit varies in length: it ends where the first measure
@@ -182,7 +186,11 @@ pub(crate) fn resize_tune(body: &[u8], old: usize, specs: &[MeasureSpec]) -> Opt
         if k + 1 < new {
             let changes = sig != signatures[k];
             let show = TUNE_SHOW_SIGNATURE.start + past..TUNE_SHOW_SIGNATURE.end + past;
-            u[show].copy_from_slice(if changes { &markers::SET } else { &markers::CLEAR });
+            u[show].copy_from_slice(if changes {
+                &markers::SET
+            } else {
+                &markers::CLEAR
+            });
         }
         out.extend_from_slice(&u);
     }

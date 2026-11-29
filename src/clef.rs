@@ -165,11 +165,7 @@ pub(crate) fn clef_change_list(raw: &[u8]) -> Option<(usize, usize)> {
         let at = raw.len().checked_sub(4 + CLEF_CHANGE_LEN * n)?;
         let count = u32::from_le_bytes(raw.get(at..at + 4)?.try_into().ok()?) as usize;
         let markers = raw.get(at.checked_sub(8)?..at)?;
-        (count == n
-            && markers
-                .chunks(4)
-                .all(markers::is_marker))
-        .then_some((at, n))
+        (count == n && markers.chunks(4).all(markers::is_marker)).then_some((at, n))
     })
 }
 

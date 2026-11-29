@@ -216,8 +216,8 @@ fn midi_at(header: &[u8]) -> Option<usize> {
     let long = u32_at(header, NAMES_AT)?;
     let short = u32_at(header, NAMES_AT + 4 + long)?;
     let names_end = NAMES_AT + 8 + long + short;
-    let marker = (names_end..=header.len().checked_sub(4)?)
-        .find(|&k| markers::is_marker(&header[k..]))?;
+    let marker =
+        (names_end..=header.len().checked_sub(4)?).find(|&k| markers::is_marker(&header[k..]))?;
     marker.checked_sub(MIDI_BEFORE_MARKER)
 }
 

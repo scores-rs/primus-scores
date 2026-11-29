@@ -31,7 +31,10 @@ fn pri_files(dir: &Path, out: &mut Vec<PathBuf>) {
                 continue;
             }
             pri_files(&path, out);
-        } else if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("pri")) {
+        } else if path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("pri"))
+        {
             out.push(path);
         }
     }
@@ -40,7 +43,8 @@ fn pri_files(dir: &Path, out: &mut Vec<PathBuf>) {
 #[test]
 #[ignore]
 fn roundtrips_real_files() {
-    let dir = std::env::var("PRI_SAMPLES_DIR").expect("set PRI_SAMPLES_DIR to a directory of .pri files");
+    let dir =
+        std::env::var("PRI_SAMPLES_DIR").expect("set PRI_SAMPLES_DIR to a directory of .pri files");
     let mut files = Vec::new();
     pri_files(Path::new(&dir), &mut files);
     assert!(!files.is_empty(), "no .pri files under {dir}");

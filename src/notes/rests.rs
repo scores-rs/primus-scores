@@ -21,7 +21,8 @@ pub(super) const REST_RECORD_LEN: usize = 112;
 
 /// Offsets of a rest's duration (ticks, and sixteenths minus one) and
 /// start tick from its identity — the same as a note's.
-pub(super) const REST_DURATION_TICKS_OFFSET: usize = IDENTITY_BACK_OFFSET - DURATION_TICKS_BACK_OFFSET;
+pub(super) const REST_DURATION_TICKS_OFFSET: usize =
+    IDENTITY_BACK_OFFSET - DURATION_TICKS_BACK_OFFSET;
 
 pub(super) const REST_DURATION_SIXTEENTHS_OFFSET: usize =
     IDENTITY_BACK_OFFSET - DURATION_SIXTEENTHS_BACK_OFFSET;

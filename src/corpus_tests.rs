@@ -18,7 +18,10 @@ fn pri_files(dir: &Path, out: &mut Vec<PathBuf>) {
                 continue;
             }
             pri_files(&path, out);
-        } else if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("pri")) {
+        } else if path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("pri"))
+        {
             out.push(path);
         }
     }
@@ -27,13 +30,16 @@ fn pri_files(dir: &Path, out: &mut Vec<PathBuf>) {
 #[test]
 #[ignore]
 fn corpus_chunks_round_trip() {
-    let dir = std::env::var("PRI_SAMPLES_DIR").expect("set PRI_SAMPLES_DIR to a directory of .pri files");
+    let dir =
+        std::env::var("PRI_SAMPLES_DIR").expect("set PRI_SAMPLES_DIR to a directory of .pri files");
     let mut files = Vec::new();
     pri_files(Path::new(&dir), &mut files);
     let mut failures = Vec::new();
     let mut chunks = 0;
     for path in &files {
-        let Ok(file) = PriFile::open(path) else { continue };
+        let Ok(file) = PriFile::open(path) else {
+            continue;
+        };
         let doc = &file.document;
         let name = path.file_name().unwrap().to_string_lossy();
         for v in 0..doc.voice_count() {
@@ -42,16 +48,26 @@ fn corpus_chunks_round_trip() {
                     chunks += 1;
                     match ok(&raw) {
                         Some(true) => {}
-                        Some(false) => failures.push(format!("{name} voice {v}: {} re-encodes differently", String::from_utf8_lossy(tag))),
-                        None => failures.push(format!("{name} voice {v}: {} not decoded", String::from_utf8_lossy(tag))),
+                        Some(false) => failures.push(format!(
+                            "{name} voice {v}: {} re-encodes differently",
+                            String::from_utf8_lossy(tag)
+                        )),
+                        None => failures.push(format!(
+                            "{name} voice {v}: {} not decoded",
+                            String::from_utf8_lossy(tag)
+                        )),
                     }
                 }
             };
-            check(b"VCBA", |raw| crate::vcba::decode(raw).map(|e| crate::vcba::encode(&e) == raw));
+            check(b"VCBA", |raw| {
+                crate::vcba::decode(raw).map(|e| crate::vcba::encode(&e) == raw)
+            });
             check(b"SPAN", |raw| {
                 crate::span::decode_entries(raw).map(|e| crate::span::encode_entries(&e) == raw)
             });
-            check(b"TUPL", |raw| crate::tuplet::decode(raw).map(|r| crate::tuplet::encode(&r) == raw));
+            check(b"TUPL", |raw| {
+                crate::tuplet::decode(raw).map(|r| crate::tuplet::encode(&r) == raw)
+            });
             check(b"TIES", |raw| {
                 crate::ties::decode(raw).map(|t| {
                     let mut out = crate::ties::encode(&t);
@@ -59,12 +75,18 @@ fn corpus_chunks_round_trip() {
                     out == raw
                 })
             });
-            check(b"BEAM", |raw| crate::beam::decode(raw).map(|b| crate::beam::encode(&b) == raw));
+            check(b"BEAM", |raw| {
+                crate::beam::decode(raw).map(|b| crate::beam::encode(&b) == raw)
+            });
         }
     }
     println!("{} files, {chunks} chunks", files.len());
     for f in &failures {
         println!("{f}");
     }
-    assert!(failures.is_empty(), "{} chunks not byte-exact", failures.len());
+    assert!(
+        failures.is_empty(),
+        "{} chunks not byte-exact",
+        failures.len()
+    );
 }

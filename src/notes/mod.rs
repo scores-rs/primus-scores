@@ -263,9 +263,9 @@ mod rests;
 mod staff_step;
 mod symbols;
 mod tablature;
-mod text;
 #[cfg(test)]
 mod tests;
+mod text;
 
 pub use chords::*;
 pub use display::*;
@@ -674,11 +674,13 @@ pub(super) const SIGNATURE_FROM_Q: usize = 34;
 /// Identity-relative offsets of the fields all records share.
 pub(super) const DURATION_TICKS_FROM_ID: usize = IDENTITY_BACK_OFFSET - DURATION_TICKS_BACK_OFFSET;
 
-pub(super) const DURATION_SIXTEENTHS_FROM_ID: usize = IDENTITY_BACK_OFFSET - DURATION_SIXTEENTHS_BACK_OFFSET;
+pub(super) const DURATION_SIXTEENTHS_FROM_ID: usize =
+    IDENTITY_BACK_OFFSET - DURATION_SIXTEENTHS_BACK_OFFSET;
 
 pub(super) const START_TICK_FROM_ID: usize = IDENTITY_BACK_OFFSET - START_TICK_BACK_OFFSET;
 
-pub(super) const TUPLET_MARKER_A_FROM_ID: usize = IDENTITY_BACK_OFFSET - TUPLET_MARKER_A_BACK_OFFSET;
+pub(super) const TUPLET_MARKER_A_FROM_ID: usize =
+    IDENTITY_BACK_OFFSET - TUPLET_MARKER_A_BACK_OFFSET;
 
 /// Whether the `u32` at `s` is a record's sentinel: a positive
 /// floating-point NaN (`0x7FFFFFFF` almost always; `0x7FFFFFxx` and

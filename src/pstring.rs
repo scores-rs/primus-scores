@@ -17,7 +17,9 @@ impl PString {
 
     /// The text.
     pub(crate) fn text(&self) -> Cow<'_, str> {
-        encoding_rs::WINDOWS_1252.decode_without_bom_handling(&self.raw).0
+        encoding_rs::WINDOWS_1252
+            .decode_without_bom_handling(&self.raw)
+            .0
     }
 
     /// Replace the text (encoded as Windows-1252).

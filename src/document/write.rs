@@ -458,7 +458,10 @@ impl PriDocument {
             // A fanned beam goes into the voice's BEAM chunk (PriMus beams
             // the notes itself; the record only fans the beam).
             if let crate::writer::SpanKind::FanBeam(fan) = span.kind {
-                beams.push(crate::beam::BeamRecord::new(identities[start].0, identities[end].0).with_fan(Some(fan)));
+                beams.push(
+                    crate::beam::BeamRecord::new(identities[start].0, identities[end].0)
+                        .with_fan(Some(fan)),
+                );
                 continue;
             }
             let first = span_entries.is_empty();
@@ -478,9 +481,9 @@ impl PriDocument {
             } else if let crate::writer::SpanKind::HorizontalLine { above, .. } = span.kind {
                 // [y, x1, x2]: clear of the notes as an ottava's line (not
                 // shifted), to the end note (a note's width past a single
-                // one, as Castle of Glas's).
+                // one, as the reference file's).
                 let y = self.ottava_offsets(index, spanned(), 0)[1];
-                // Below, no higher than Castle of Glas's (569: level with a
+                // Below, no higher than the reference file's (569: level with a
                 // "cresc." under the staff).
                 let y = if above {
                     y

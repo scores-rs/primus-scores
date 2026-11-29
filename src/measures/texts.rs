@@ -59,7 +59,11 @@ pub(super) const MAX_TEXT_LEN: usize = 255;
 /// Record or unit `base`, whose object list is at `base_at`, with that
 /// list taken from `texts` (another record or unit of the same layout,
 /// with its list's offset), or emptied.
-pub(super) fn with_texts_of(base: &[u8], base_at: usize, texts: Option<(&[u8], usize)>) -> Option<Vec<u8>> {
+pub(super) fn with_texts_of(
+    base: &[u8],
+    base_at: usize,
+    texts: Option<(&[u8], usize)>,
+) -> Option<Vec<u8>> {
     let len = text_list_len(base, base_at, Layout::Current)?;
     let mut out = base[..base_at].to_vec();
     match texts {
@@ -119,7 +123,8 @@ pub(super) const TEXT_ENTRY_HEAD: [u8; TEXT_LEN] = [
     0xff, 0xcc, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 ];
 
-pub(super) const TEXT_ENTRY_TAIL: [u8; 10] = [0x00, 0x00, 0x00, 0x00, 0x60, 0x00, 0x60, 0x00, 0x02, 0x00];
+pub(super) const TEXT_ENTRY_TAIL: [u8; 10] =
+    [0x00, 0x00, 0x00, 0x00, 0x60, 0x00, 0x60, 0x00, 0x02, 0x00];
 
 /// The two bytes stored per character.
 pub(super) const TEXT_CHAR: [u8; 2] = [0x0c, 0x02];
@@ -133,7 +138,8 @@ pub(super) const REHEARSAL_ENTRY_HEAD: [u8; TEXT_LEN] = [
     0xff, 0xeb, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 ];
 
-pub(super) const REHEARSAL_ENTRY_TAIL: [u8; 10] = [0x00, 0x00, 0x00, 0x00, 0x7b, 0x00, 0x7b, 0x00, 0x02, 0x00];
+pub(super) const REHEARSAL_ENTRY_TAIL: [u8; 10] =
+    [0x00, 0x00, 0x00, 0x00, 0x7b, 0x00, 0x7b, 0x00, 0x02, 0x00];
 
 pub(super) const REHEARSAL_CHAR: [u8; 2] = [0x10, 0x01];
 
@@ -147,7 +153,8 @@ pub(super) const METRONOME_ENTRY_HEAD: [u8; TEXT_LEN] = [
     0xff, 0x74, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 ];
 
-pub(super) const METRONOME_ENTRY_TAIL: [u8; 10] = [0x00, 0x00, 0x00, 0x00, 0xc4, 0x00, 0xc4, 0x00, 0x02, 0x00];
+pub(super) const METRONOME_ENTRY_TAIL: [u8; 10] =
+    [0x00, 0x00, 0x00, 0x00, 0xc4, 0x00, 0xc4, 0x00, 0x02, 0x00];
 
 pub(super) const METRONOME_GLYPH_CHAR: [u8; 2] = [0x00, 0x20];
 

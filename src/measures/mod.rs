@@ -126,9 +126,9 @@ mod repeats;
 mod resize;
 mod staff_groups;
 mod tempo;
-mod texts;
 #[cfg(test)]
 mod tests;
+mod texts;
 
 pub use header::*;
 pub use lists::*;
@@ -321,7 +321,11 @@ pub(super) fn measure_object(body: &[u8], e: usize, layout: Layout) -> Option<(u
 
 /// The objects of the list at `at` — texts, symbols and graphics placed
 /// in the measure — as `(start, type, length)`.
-pub(super) fn measure_objects(body: &[u8], at: usize, layout: Layout) -> Option<Vec<(usize, u32, usize)>> {
+pub(super) fn measure_objects(
+    body: &[u8],
+    at: usize,
+    layout: Layout,
+) -> Option<Vec<(usize, u32, usize)>> {
     let count = u32_at(body, at)? as usize;
     if count > MAX_TEXTS {
         return None;
@@ -380,7 +384,8 @@ pub(super) fn vobj_objects_at(body: &[u8], at: usize, layout: Layout) -> Option<
 /// The measure table, if its count is at `count_at` — see [`vobj_records`].
 pub(super) fn vobj_records_at(body: &[u8], count_at: usize, layout: Layout) -> Option<VobjTable> {
     let n = u32_at(body, count_at)? as usize;
-    if n == 0 || n > 10_000 || !markers::is_marker(body.get(count_at + 4 + 13..count_at + 4 + 17)?) {
+    if n == 0 || n > 10_000 || !markers::is_marker(body.get(count_at + 4 + 13..count_at + 4 + 17)?)
+    {
         return None;
     }
     let mut at = count_at + 4;

@@ -308,7 +308,10 @@ impl PriDocument {
 
     /// Keeps the `(identity, item)` pairs whose identity is one of `rests`',
     /// as `(rest index, item)` in rest order.
-    pub(super) fn by_rest<T>(rests: &[crate::notes::DecodedRest], items: Vec<(u32, T)>) -> Vec<(usize, T)> {
+    pub(super) fn by_rest<T>(
+        rests: &[crate::notes::DecodedRest],
+        items: Vec<(u32, T)>,
+    ) -> Vec<(usize, T)> {
         let by_identity: std::collections::HashMap<u32, usize> = rests
             .iter()
             .enumerate()

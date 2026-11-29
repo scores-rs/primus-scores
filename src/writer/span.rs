@@ -126,7 +126,11 @@ impl Span {
     /// e.g. a group of 16ths within a beat. Stored in the voice's `BEAM`
     /// chunk, not as a `SPAN` entry.
     pub fn fan_beam(start: ElementRef, end: ElementRef, fan: crate::FanBeam) -> Span {
-        Span { kind: SpanKind::FanBeam(fan), start, end }
+        Span {
+            kind: SpanKind::FanBeam(fan),
+            start,
+            end,
+        }
     }
 
     /// This tuplet's number drawn small (see [`Span::tuplet`]); others

@@ -85,7 +85,13 @@ impl BeamRecord {
     /// A beam from note `start` to note `end` (identities), as PriMus Free
     /// stores one it beams itself.
     pub(crate) fn new(start: u32, end: u32) -> BeamRecord {
-        BeamRecord { start_identity: start, end_identity: end, tail: [0; 3], style: [1, 1], heights: None }
+        BeamRecord {
+            start_identity: start,
+            end_identity: end,
+            tail: [0; 3],
+            style: [1, 1],
+            heights: None,
+        }
     }
 
     /// The beam's fan, if it's fanned.
@@ -217,8 +223,7 @@ mod tests {
         assert_eq!(decode(&encode(&[rec])), Some(vec![rec]));
     }
 
-    /// Real bytes captured from "Sombody that...GO, ´23.pri" voice 13 — a
-    /// small chunk from the Groove corpus whose identities resolve to notes
+    /// Real bytes from a `.pri` file whose identities resolve to notes
     /// of an eighth or shorter.
     #[test]
     fn real_sample_two_beam_links() {

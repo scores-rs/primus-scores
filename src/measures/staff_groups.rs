@@ -100,7 +100,11 @@ pub(crate) fn vobj_staff_groups(body: &[u8], staves: usize) -> Option<StaffGroup
 /// `staves` staves); `None` if the lists aren't found or `groups` isn't
 /// valid (a range past the last staff, barline groups not covering every
 /// staff once).
-pub(crate) fn with_vobj_staff_groups(body: &[u8], staves: usize, groups: &StaffGroups) -> Option<Vec<u8>> {
+pub(crate) fn with_vobj_staff_groups(
+    body: &[u8],
+    staves: usize,
+    groups: &StaffGroups,
+) -> Option<Vec<u8>> {
     let (_, range) = group_lists(body)?;
     let mut out = body[..range.start].to_vec();
     out.extend_from_slice(&1u32.to_le_bytes());

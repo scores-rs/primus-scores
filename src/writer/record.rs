@@ -328,7 +328,10 @@ pub(crate) fn encode_element(
 /// it's within a sixth of one already placed in that column. (A single
 /// sign's offset is the same in every real file: natural `-199`, sharp
 /// `-250`, flat `-227`.)
-pub(super) fn accidental_offsets(tones: &[Tone], accidentals: &[Option<crate::Accidental>]) -> Vec<i16> {
+pub(super) fn accidental_offsets(
+    tones: &[Tone],
+    accidentals: &[Option<crate::Accidental>],
+) -> Vec<i16> {
     const COLUMN: i16 = 220;
     let base = |a: crate::Accidental| match a {
         crate::Accidental::Natural => -199,

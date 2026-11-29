@@ -353,7 +353,12 @@ impl PriDocument {
 
     /// Set voice `index`'s two staff indices (within its piece; see
     /// [`PriDocument::voice_staves`]).
-    pub(super) fn set_voice_staff_indices(&mut self, index: usize, home: u32, lowest: u32) -> Option<()> {
+    pub(super) fn set_voice_staff_indices(
+        &mut self,
+        index: usize,
+        home: u32,
+        lowest: u32,
+    ) -> Option<()> {
         let (start, end) = self.voic_body_range(index)?;
         let mut body = self.raw_range(start, end);
         let at = body.len().checked_sub(VOICE_STAVES_FROM_END)?;

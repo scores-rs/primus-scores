@@ -311,7 +311,12 @@ impl PriDocument {
     /// Replace voice `index`'s `tag` chunk body with `bytes`, as one raw
     /// segment. The layout index is rebuilt afterwards, since the segment
     /// count may change.
-    pub(super) fn replace_voice_chunk(&mut self, index: usize, tag: [u8; 4], bytes: Vec<u8>) -> bool {
+    pub(super) fn replace_voice_chunk(
+        &mut self,
+        index: usize,
+        tag: [u8; 4],
+        bytes: Vec<u8>,
+    ) -> bool {
         let Some((start, end)) = self.voice_chunk_range(index, tag) else {
             return false;
         };

@@ -223,7 +223,11 @@ pub(crate) fn with_repeat_endings(body: &[u8], endings: &[RepeatEnding]) -> Opti
         out.extend_from_slice(&e.last.to_le_bytes());
         out.extend_from_slice(&(text.len() as u32).to_le_bytes());
         out.extend_from_slice(&text);
-        out.extend_from_slice(if e.open { &markers::SET } else { &markers::CLEAR });
+        out.extend_from_slice(if e.open {
+            &markers::SET
+        } else {
+            &markers::CLEAR
+        });
         out.extend_from_slice(&[0; 4]);
     }
     out.extend_from_slice(&body[end..]);

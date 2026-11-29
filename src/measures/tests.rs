@@ -204,7 +204,7 @@ fn metronome_marks_parse() {
 
 #[test]
 fn tempo_reads_and_writes() {
-    // The bytes around Dancing Queen's tempo (100 BPM).
+    // The bytes around a 100 BPM tempo mark.
     let mut body = crate::markers::CLEAR.to_vec();
     body.extend_from_slice(&TEMPO_LEAD);
     body.extend_from_slice(&600_000u32.to_le_bytes());
@@ -316,9 +316,8 @@ fn old_layout_and_record_lists() {
     middle.extend_from_slice(&[0, 0, 0xfe, 0xff]);
     middle.extend_from_slice(&1u16.to_le_bytes());
     middle.extend_from_slice(&[0; 4]);
-    middle.extend_from_slice(
-        &encode_text_list(&[], &[("A", 200, -1100, TextClass::Plain)]).unwrap(),
-    );
+    middle
+        .extend_from_slice(&encode_text_list(&[], &[("A", 200, -1100, TextClass::Plain)]).unwrap());
     first.splice(lists..lists + 12, middle);
     let mut body = vec![0; 8];
     body.extend_from_slice(&2u32.to_le_bytes());
@@ -414,9 +413,9 @@ fn repeat_endings_roundtrip() {
     let mut body = vec![0x12, 0, 0, 0, 0, 0, 0, 0, 0xd2, 0xba, 0xd1, 0xba];
     body.extend_from_slice(&[0xff; 16]);
     let list = [
-        0x02, 0x00, 0x00, 0x00, 0x02, 0x00, 0x02, 0x00, 0x02, 0x00, 0x00, 0x00, 0x31, 0x2e,
-        0xd2, 0xba, 0xd1, 0xba, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x03, 0x00, 0x02, 0x00,
-        0x00, 0x00, 0x32, 0x2e, 0xb2, 0xfa, 0xb1, 0xfa, 0x00, 0x00, 0x00, 0x00,
+        0x02, 0x00, 0x00, 0x00, 0x02, 0x00, 0x02, 0x00, 0x02, 0x00, 0x00, 0x00, 0x31, 0x2e, 0xd2,
+        0xba, 0xd1, 0xba, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x03, 0x00, 0x02, 0x00, 0x00, 0x00,
+        0x32, 0x2e, 0xb2, 0xfa, 0xb1, 0xfa, 0x00, 0x00, 0x00, 0x00,
     ];
     body.extend_from_slice(&list);
     body.extend_from_slice(&[0x0a, 0, 0, 0, 0, 0]);
@@ -443,9 +442,8 @@ fn vobj_table_resizes_and_renumbers() {
     let grown = resize_vobj(&body, &[spec(four); 6]).unwrap();
     assert_eq!(vobj_measure_count(&grown), Some(6));
     assert_eq!(grown.len(), body.len() + 2 * VOBJ_RECORD_LEN);
-    let rec = |b: &[u8], k: usize| {
-        b[14 + k * VOBJ_RECORD_LEN..14 + (k + 1) * VOBJ_RECORD_LEN].to_vec()
-    };
+    let rec =
+        |b: &[u8], k: usize| b[14 + k * VOBJ_RECORD_LEN..14 + (k + 1) * VOBJ_RECORD_LEN].to_vec();
     assert_eq!(&rec(&grown, 5)[NUMBER..NUMBER + 2], &[6, 0]);
     assert_eq!(&rec(&grown, 4)[NUMBER..NUMBER + 2], &[5, 0]);
     // Barlines come from the specs, not the copied records.
@@ -570,7 +568,10 @@ fn tune_units_resize() {
     let change = resize_tune(&body, 4, &[four, three, three]).unwrap();
     let unit_at = |k: usize| TUNE_HEADER_LEN + TUNE_FIRST_UNIT_LEN + k * TUNE_UNIT_LEN;
     assert_eq!(&change[unit_at(0) + TUNE_SIGNATURE..][..2], &[3, 4]);
-    assert_eq!(change[unit_at(0) + TUNE_SHOW_SIGNATURE.start..][..4], markers::SET);
+    assert_eq!(
+        change[unit_at(0) + TUNE_SHOW_SIGNATURE.start..][..4],
+        markers::SET
+    );
     assert_eq!(
         change[unit_at(1) + TUNE_SHOW_SIGNATURE.start..][..4],
         markers::CLEAR

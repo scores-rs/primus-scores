@@ -279,8 +279,8 @@ mod tests {
         assert_eq!(encoded, raw);
     }
 
-    /// Real bytes captured from "Sombody that...GO, ´23.pri" voice 13 (Groove
-    /// corpus) — a single tie, followed by the pre-`VOIC` `u32` (`1`).
+    /// Real bytes from a `.pri` file — a single tie, followed by the
+    /// pre-`VOIC` `u32` (`1`).
     #[test]
     fn real_sample_single_tie() {
         #[rustfmt::skip]
@@ -295,8 +295,8 @@ mod tests {
         assert_roundtrips(&raw);
     }
 
-    /// Real bytes captured from "Avengers GO ´25.pri" voice 0 (Groove corpus)
-    /// — one ordinary tie between the two halves of a split tie. Record 0
+    /// Real bytes from a `.pri` file — one ordinary tie between the two
+    /// halves of a split tie. Record 0
     /// (`0x05`) points at record 2 and record 2 (`0x09`) points back at
     /// record 0; the header's split-pair count is 1.
     #[test]

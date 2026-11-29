@@ -10,8 +10,7 @@
 //! [`SpanEntry::note_line`]). New marks are written as
 //! [`crate::writer::Span`]s through
 //! [`crate::PriDocument::write_voice_with_spans`]. Every `SPAN` chunk of the
-//! available corpora (the Groove and Columbussoft/Hamburg collections and
-//! PriMus's bundled examples) decodes and re-encodes byte for byte.
+//! available corpora decodes and re-encodes byte for byte.
 //!
 //! All integers are little-endian. `SET` (`b2 fa b1 fa`) and `CLEAR`
 //! (`d2 ba d1 ba`) are PriMus's 4-byte flag words, used here as markers.
@@ -143,7 +142,9 @@ impl RawSpanEntry {
     /// timestamp, and the leading field where there is one).
     pub fn kind(&self) -> u32 {
         let u32_at = |at: usize| {
-            self.raw.get(at..at + 4).map_or(u32::MAX, |b| u32::from_le_bytes(b.try_into().unwrap()))
+            self.raw
+                .get(at..at + 4)
+                .map_or(u32::MAX, |b| u32::from_le_bytes(b.try_into().unwrap()))
         };
         u32_at(if u32_at(0) < LEADING_FIELD_MAX { 8 } else { 4 })
     }
@@ -359,7 +360,9 @@ pub(crate) fn decode_entries(raw: &[u8]) -> Option<Vec<SpanEntry>> {
         };
         let entry_end = pos.checked_add(prefix_len + body_len + extension)?;
         let entry_raw = raw.get(pos..entry_end)?;
-        entries.push(SpanEntry::Other(RawSpanEntry { raw: entry_raw.to_vec() }));
+        entries.push(SpanEntry::Other(RawSpanEntry {
+            raw: entry_raw.to_vec(),
+        }));
         pos = entry_end;
     }
     if pos != raw.len() || entries.len() != count {

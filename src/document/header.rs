@@ -84,6 +84,14 @@ impl PriDocument {
         crate::measures::vobj_header_texts(&self.raw_range(start, end))
     }
 
+    /// Piece `piece`'s header texts (title, composer, ...; see
+    /// [`PriDocument::header_texts`] for the first piece's). `None` if the
+    /// piece doesn't exist or its texts aren't found.
+    pub fn piece_header_texts(&self, piece: usize) -> Option<crate::measures::HeaderTexts> {
+        let (start, end) = self.pieces().into_iter().nth(piece)?.vobj?;
+        crate::measures::vobj_header_texts(&self.raw_range(start, end))
+    }
+
     /// Replace the document's (first piece's) header texts; `None` leaves
     /// a slot empty, and a new text is placed where PriMus Free's
     /// "Titeltexte" dialog puts it. Errors, changing nothing, if they

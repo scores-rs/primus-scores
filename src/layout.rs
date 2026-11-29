@@ -60,9 +60,8 @@ pub(crate) fn build_layout(segments: &[Segment]) -> Layout {
         let end = first_staf_pos.unwrap_or(segments.len());
         // The first string of two or more characters (shorter ones are
         // numeric fields).
-        layout.title = (vobj_pos + 1..end).find(|&i| {
-            matches!(&segments[i], Segment::Str(s) if s.text().chars().count() >= 2)
-        });
+        layout.title = (vobj_pos + 1..end)
+            .find(|&i| matches!(&segments[i], Segment::Str(s) if s.text().chars().count() >= 2));
     }
 
     // GUIS font & style table.

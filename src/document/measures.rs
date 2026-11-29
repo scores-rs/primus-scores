@@ -39,6 +39,12 @@ impl PriDocument {
         Some(ticks)
     }
 
+    /// Each measure's actual length in ticks for voice `index`, from its
+    /// `VCBA` table. `None` if the voice or its `VCBA` doesn't decode.
+    pub fn voice_measure_ticks(&self, index: usize) -> Option<Vec<u32>> {
+        Some(self.voice_events(index)?.effective_measure_ticks())
+    }
+
     /// The measure (0-indexed) that `tick`, counted from the start of the
     /// piece, falls in, and the offset from that measure's start, using
     /// [`PriDocument::measure_ticks`]. (Notes already carry
@@ -321,6 +327,14 @@ impl PriDocument {
     pub fn key_signatures(&self) -> Option<Vec<i8>> {
         let (start, end) = self.score_vobj_range()?;
         crate::measures::vobj_keys(&self.raw_range(start, end))
+    }
+
+    /// The score's rehearsal marks, in measure order (see
+    /// [`crate::measures::RehearsalMark`]). `None` if the measure table
+    /// doesn't decode.
+    pub fn rehearsal_marks(&self) -> Option<Vec<crate::measures::RehearsalMark>> {
+        let (start, end) = self.score_vobj_range()?;
+        crate::measures::vobj_rehearsal_marks(&self.raw_range(start, end))
     }
 
     /// Each measure's closing barline. `None` if the measure table doesn't

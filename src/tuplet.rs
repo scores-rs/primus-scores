@@ -505,8 +505,7 @@ mod tests {
 
     #[test]
     fn decodes_a_record_with_a_bracket_position() {
-        // "Shape of My Heart": an eighth-note triplet whose bracket was
-        // placed by hand.
+        // An eighth-note triplet whose bracket was placed by hand.
         let raw: Vec<u8> = [
             0x01, 0x00, 0x00, 0x00, // count: 1
             0x98, 0x65, 0x45, 0x01, 0xc8, 0x62, 0x45, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,

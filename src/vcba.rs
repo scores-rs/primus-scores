@@ -40,7 +40,6 @@ use crate::markers;
 pub(crate) const RECORD_LEN: usize = 12;
 pub(crate) const HEADER_LEN: usize = 4;
 
-
 /// One `VCBA` record: record `k` sits on the boundary between measures
 /// `k` and `k + 1`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -87,7 +86,6 @@ impl VoiceEvents {
             .chain(self.records.iter().map(|r| u32::from(r.measure_ticks)))
             .collect()
     }
-
 }
 
 /// Decode a `VCBA` chunk's raw payload (the bytes between the `VCBA` and
@@ -145,7 +143,12 @@ mod tests {
     use super::*;
 
     fn rec(value: u8, stems: u8, measure_ticks: u16) -> MeasureRecord {
-        MeasureRecord { value, stems, marker: markers::SET, measure_ticks }
+        MeasureRecord {
+            value,
+            stems,
+            marker: markers::SET,
+            measure_ticks,
+        }
     }
 
     #[test]
@@ -174,7 +177,7 @@ mod tests {
 
     #[test]
     fn real_sample_shape() {
-        // From an actual PriMus-saved file (Avengers): header = 3840 ticks
+        // From an actual `.pri` file: header = 3840 ticks
         // (one 4/4 measure), then a populated measure record.
         let raw: Vec<u8> = [
             0x00, 0x0f, 0x00, 0x00, // header: 3840
@@ -184,10 +187,7 @@ mod tests {
         let decoded = decode(&raw).unwrap();
         assert_eq!(encode(&decoded), raw);
         assert_eq!(decoded.measure_1_ticks(), 3840);
-        assert_eq!(
-            decoded.records,
-            vec![rec(1, 2, 3840)]
-        );
+        assert_eq!(decoded.records, vec![rec(1, 2, 3840)]);
     }
 
     #[test]
@@ -205,7 +205,7 @@ mod tests {
 
     #[test]
     fn accepts_a_meter_change_mid_piece() {
-        // From a real piece (Shape of My Heart) with one 2/4 measure amid
+        // From a real `.pri` file with one 2/4 measure amid
         // otherwise-4/4 measures: the record at that measure's index reads
         // 1920 ticks (one 2/4 measure) instead of the usual 3840.
         let raw: Vec<u8> = [
@@ -244,26 +244,20 @@ mod tests {
         ]
         .to_vec();
         let decoded = decode(&raw).unwrap();
-        assert_eq!(
-            decoded.records,
-            vec![rec(3, 1, 3840)]
-        );
+        assert_eq!(decoded.records, vec![rec(3, 1, 3840)]);
     }
 
     #[test]
     fn accepts_the_third_offset_2_value() {
-        // First record of "Alle Jahre wieder.pri" voice 0 (Columbussoft
-        // corpus), a staff's first voice (stem byte `0`).
+        // First record of a `.pri` file, a staff's first voice (stem
+        // byte `0`).
         let raw: Vec<u8> = [
             0x00, 0x0f, 0x00, 0x00, // header: 3840
             0x04, 0x00, 0x00, 0xb2, 0xfa, 0xb1, 0xfa, 0x00, 0x00, 0x0f, 0x00, 0x00,
         ]
         .to_vec();
         let decoded = decode(&raw).unwrap();
-        assert_eq!(
-            decoded.records,
-            vec![rec(4, 0, 3840)]
-        );
+        assert_eq!(decoded.records, vec![rec(4, 0, 3840)]);
     }
 
     #[test]

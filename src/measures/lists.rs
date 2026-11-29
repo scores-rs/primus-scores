@@ -140,7 +140,10 @@ pub(super) fn vobj_lists_to_end(body: &[u8]) -> Option<Vec<RecordLists>> {
 /// (given the measure and its lists — the terminator's too, as measure
 /// `n`); `None` if the table isn't in the current layout or a list gets
 /// too long.
-pub(super) fn with_lists(body: &[u8], mut change: impl FnMut(usize, &mut RecordLists)) -> Option<Vec<u8>> {
+pub(super) fn with_lists(
+    body: &[u8],
+    mut change: impl FnMut(usize, &mut RecordLists),
+) -> Option<Vec<u8>> {
     let VobjTable {
         count_at,
         records,
