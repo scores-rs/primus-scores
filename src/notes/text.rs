@@ -453,7 +453,11 @@ pub(crate) fn with_note_lyrics(
     template: Option<(&[u8], usize)>,
 ) -> Option<Vec<u8>> {
     let labelled = lines.iter().any(|l| l.label.is_some());
-    let total_lines = if labelled { lines.len() * 2 } else { lines.len() };
+    let total_lines = if labelled {
+        lines.len() * 2
+    } else {
+        lines.len()
+    };
     if total_lines > usize::from(MAX_TEXT_LINES) {
         return None;
     }
@@ -491,7 +495,11 @@ pub(crate) fn with_note_lyrics(
         let model_at = model_block.lines.first()?.bytes.start - header_len;
         block.extend_from_slice(&model_bytes[model_at..model_at + header_len]);
         block[0] = total_lines as u8;
-        let marker = if labelled { markers::SET } else { markers::CLEAR };
+        let marker = if labelled {
+            markers::SET
+        } else {
+            markers::CLEAR
+        };
         block[1..5].copy_from_slice(&marker);
         if model_block.newer {
             block[9..13].copy_from_slice(&marker);
@@ -534,8 +542,7 @@ pub(crate) fn with_note_lyrics(
                 let flag = |set: bool| if set { markers::SET } else { markers::CLEAR };
                 let at = TEXT_LINE_CONNECTOR_OFFSET + 1;
                 tail[at..at + 4].copy_from_slice(&flag(connector == LyricConnector::Hyphen));
-                tail[at + 4..at + 8]
-                    .copy_from_slice(&flag(connector == LyricConnector::Extender));
+                tail[at + 4..at + 8].copy_from_slice(&flag(connector == LyricConnector::Extender));
             }
             tail[TEXT_LINE_SECOND_LEN_OFFSET..TEXT_LINE_SECOND_LEN_OFFSET + 4]
                 .copy_from_slice(&(encoded.len() as u32).to_le_bytes());
