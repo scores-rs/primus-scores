@@ -28,7 +28,7 @@ impl PriFile {
             return Err(PriError::UnexpectedEntryCount(archive.len()));
         }
         let mut entry = archive.by_index(0)?;
-        let entry_name = entry.name().to_string();
+        let entry_name = entry.name()?.to_string();
         let mut inner = Vec::with_capacity(entry.size() as usize);
         entry.read_to_end(&mut inner)?;
 
